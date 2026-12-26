@@ -9,11 +9,14 @@ from enum import Enum
 class RiskLevel(Enum):
     """How strongly the checker leans toward phishing.
 
-    The three bands are a display choice. The measured precision and recall
+    The three score bands are a display choice. The measured precision and recall
     use a single cutoff, the decision threshold, rather than these names.
+    KNOWN DOMAIN is not a score band. It means the hostname belongs to a site
+    on the short list in ``known.py``.
     """
 
-    LIKELY_SAFE = "LIKELY SAFE"
+    KNOWN_DOMAIN = "KNOWN DOMAIN"
+    NO_WARNING_SIGNS = "NO WARNING SIGNS"
     SUSPICIOUS = "SUSPICIOUS"
     LIKELY_PHISHING = "LIKELY PHISHING"
 
@@ -23,7 +26,7 @@ class Verdict:
     """One URL's score and the notes that explain it.
 
     ``probability`` is the model's estimate of P(phishing), from 0 to 1.
-    ``level`` is the band that probability falls into.
+    ``level`` is the band that probability falls into, or KNOWN DOMAIN.
     ``reasons`` are short phrases for a person reading the result. They mix
     model contributions (when the model can explain itself) with rule flags
     that the model does not learn.
@@ -38,7 +41,8 @@ class Verdict:
     def level_for(probability: float, threshold: float = 0.5) -> RiskLevel:
         """Map a probability onto a risk band.
 
-        Below the decision threshold the URL is LIKELY SAFE.
+        Below the decision threshold the verdict is NO WARNING SIGNS.
+        That is not a promise of safety: the model misses some phishing.
         At or above 0.8, and still at or above the threshold, it is
         LIKELY PHISHING. The band between those two cuts is SUSPICIOUS.
 
@@ -49,7 +53,7 @@ class Verdict:
             return RiskLevel.LIKELY_PHISHING
         if probability >= threshold:
             return RiskLevel.SUSPICIOUS
-        return RiskLevel.LIKELY_SAFE
+        return RiskLevel.NO_WARNING_SIGNS
 
 
 @dataclass(frozen=True)

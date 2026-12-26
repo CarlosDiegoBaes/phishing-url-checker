@@ -20,8 +20,8 @@ def _save_tiny_model(path: Path, urls: list[str], labels: list[int]) -> Pipeline
 
 
 def test_format_matches_the_original_layout() -> None:
-    text = format_verdict(Verdict("https://www.example.com", 0.174, RiskLevel.LIKELY_SAFE, ()))
-    assert text == "https://www.example.com\n  verdict: LIKELY SAFE   p(phish) = 0.17"
+    text = format_verdict(Verdict("https://www.example.com", 0.174, RiskLevel.NO_WARNING_SIGNS, ()))
+    assert text == "https://www.example.com\n  verdict: NO WARNING SIGNS   p(phish) = 0.17"
 
 
 def test_cli_prints_the_original_url_and_a_verdict(

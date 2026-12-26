@@ -1,10 +1,16 @@
 https://www.grossmont.edu
-  verdict: LIKELY SAFE   p(phish) = 0.22
+  verdict: KNOWN DOMAIN   p(phish) = 0.22
+  - hosted on grossmont.edu; anyone may share content there, so check the page itself
 hxxp://paypal-account-verify[.]secure-login[.]tk/signin
   verdict: LIKELY PHISHING   p(phish) = 1.00
   - no HTTPS
   - credential keyword in URL
 hxxps://bit[.]ly/3xYz
   verdict: LIKELY PHISHING   p(phish) = 0.98
-https://www.github.com/CarlosDiegoBaes
-  verdict: LIKELY SAFE   p(phish) = 0.22
+https://docs.google.com
+  verdict: KNOWN DOMAIN   p(phish) = 0.95
+  - hosted on google.com; anyone may share content there, so check the page itself
+https://docs.google.com.evil.tk
+  verdict: LIKELY PHISHING   p(phish) = 0.92
+https://www.example.com
+  verdict: NO WARNING SIGNS   p(phish) = 0.22

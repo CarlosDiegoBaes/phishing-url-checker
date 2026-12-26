@@ -13,8 +13,9 @@ import joblib
 import numpy as np
 
 from phishguard.features import FeatureExtractor, LexicalExtractor
+from phishguard.known import known_domain
 from phishguard.models import LogisticModel, Model
-from phishguard.verdict import Verdict
+from phishguard.verdict import RiskLevel, Verdict
 
 
 class Pipeline:
@@ -61,6 +62,11 @@ class Pipeline:
         probability = float(self.model.predict_proba(features)[0])
         reasons = tuple(self._reasons(url, features))
         level = Verdict.level_for(probability, self.threshold)
+        owner = known_domain(url)
+        if owner is not None:
+            level = RiskLevel.KNOWN_DOMAIN
+            note = f"hosted on {owner}; anyone may share content there, so check the page itself"
+            reasons = (note, *reasons)
         return Verdict(url, probability, level, reasons)
 
     def feature_weights(self) -> list[tuple[str, float]]:

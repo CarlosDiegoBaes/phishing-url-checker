@@ -22,6 +22,7 @@ The program is a package called `phishguard`. Each class has one job.
 | `phishguard/models.py` | `Model`, the classifier interface, plus logistic regression, the forest, and gradient boosting |
 | `phishguard/registry.py` | `ModelRegistry`, which hands out a model when you ask for it by name |
 | `phishguard/pipeline.py` | `Pipeline`, which connects the extractors to the model |
+| `phishguard/known.py` | The short list of known domains and the strict hostname match |
 | `phishguard/verdict.py` | `Verdict`, the result for one URL, and `Metrics`, the scores for a test set |
 | `phishguard/evaluate.py` | The train/test split, the metric math, and the threshold rule |
 | `phishguard/compare.py` | Fits all three models and writes `comparison.json` |
@@ -58,11 +59,20 @@ Rule flags on the full URL (`@` in the URL, no HTTPS, a keyword in the path)
 are printed as extra reasons. They are not features of the model. The
 limitations section explains why.
 
-The checker prints three bands. With the shipped threshold of 0.35, a
-probability under 0.35 is LIKELY SAFE, 0.35 up to but not including 0.80 is
+The model score falls into three bands. With the shipped threshold of 0.35, a
+probability under 0.35 is NO WARNING SIGNS, 0.35 up to but not including 0.80 is
 SUSPICIOUS, and 0.80 or more is LIKELY PHISHING. The metrics below use one
 cutoff. Both SUSPICIOUS and LIKELY PHISHING count as a phishing prediction.
-LIKELY SAFE counts as legitimate.
+NO WARNING SIGNS counts as legitimate. It is not called "safe" because the
+model misses about 29% of the phishing URLs in the test set.
+
+A fourth verdict, KNOWN DOMAIN, does not come from the model. It appears when
+the hostname belongs to one of the 19 domains in `phishguard/known.py`, such as
+`docs.google.com`. The model alone scores that one 0.95, because the training
+data has very few legitimate subdomains. The verdict says who owns the site,
+not that the page is safe: people share phishing through real Google Docs too.
+The model score is still printed, and lookalikes such as `google.com.evil.tk`
+do not match. The metrics below measure the model alone, without this list.
 
 Logistic regression can also list the features that pushed a score up
 (`keyword_hits (+6.67)` and so on). The forest cannot. The shipped checker
@@ -258,4 +268,7 @@ read as independent effects.
   domain age, or reputation. Phishing on a clean-looking or compromised
   domain is easy for it to miss. Even the shipped model misses 5,881 of
   20,189 phishing URLs in the holdout.
+- Legitimate subdomains that are not on the known list can still be flagged.
+  `support.zoom.us` and `canvas.instructure.com` both come back SUSPICIOUS. The
+  real fix is to retrain with ordinary legitimate subdomains in the data.
 - This is a learning project, not a production security control.

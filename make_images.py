@@ -17,7 +17,13 @@ with open("demo_output.txt", encoding="utf-8") as demo_file:
 lines = ["$ python checker.py <urls>", ""] + demo_lines
 fig = plt.figure(figsize=(10, 0.32 * len(lines) + 0.6), facecolor=BG)
 for i, ln in enumerate(lines):
-    color = RED if "PHISHING" in ln else ACC if "SAFE" in ln or ln.startswith("$") else FG
+    color = (
+        RED
+        if "PHISHING" in ln
+        else ACC
+        if "NO WARNING" in ln or "KNOWN" in ln or ln.startswith("$")
+        else FG
+    )
     fig.text(
         0.03,
         1 - (i + 1) / (len(lines) + 1),

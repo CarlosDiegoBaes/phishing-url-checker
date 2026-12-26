@@ -98,12 +98,12 @@ def test_weights_are_sorted_by_absolute_value() -> None:
 def test_level_bands_follow_the_threshold() -> None:
     from phishguard.verdict import Verdict
 
-    assert Verdict.level_for(0.49) is RiskLevel.LIKELY_SAFE
+    assert Verdict.level_for(0.49) is RiskLevel.NO_WARNING_SIGNS
     assert Verdict.level_for(0.50) is RiskLevel.SUSPICIOUS
     assert Verdict.level_for(0.79) is RiskLevel.SUSPICIOUS
     assert Verdict.level_for(0.80) is RiskLevel.LIKELY_PHISHING
     assert Verdict.level_for(0.60, threshold=0.35) is RiskLevel.SUSPICIOUS
-    assert Verdict.level_for(0.90, threshold=0.95) is RiskLevel.LIKELY_SAFE
+    assert Verdict.level_for(0.90, threshold=0.95) is RiskLevel.NO_WARNING_SIGNS
     assert Verdict.level_for(0.96, threshold=0.95) is RiskLevel.LIKELY_PHISHING
 
 
